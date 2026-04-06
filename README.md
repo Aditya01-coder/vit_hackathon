@@ -1,47 +1,137 @@
-# Oasis.AI - Autonomous Off-Road Navigation System
+# Oasis.AI — Offroad Segmentation with YOLOv8
 
-> **Robust, edge-optimized telemetry and semantic segmentation for Unmanned Ground Vehicles (UGVs) operating in volatile desert environments.**
+A YOLOv8-based instance segmentation model trained to identify and segment offroad terrain features including trees, bushes, grass, rocks, and landscape elements.
+
+---
+
+## Project Structure
+
+```
+C:\projects\yolo\
+├── train_oasis_cpu.py          # Training script
+├── oasis_desert.yaml           # Dataset configuration
+├── reconvert.py                # Mask to YOLO label converter
+└── runs\
+    └── segment\
+        └── Oasis_GPU_Run\      # ALL PREDICTIONS & RESULTS HERE
+            └── v1_640px\
+                ├── weights\
+                │   ├── best.pt # Best model weights
+                │   └── last.pt # Last epoch weights
+                ├── results.csv # Training metrics
+                └── labels.jpg  # Label distribution
+```
 
 ---
 
-## 🎯 The Objective
-Oasis.AI provides a high-fidelity visual pipeline designed explicitly for edge-tier UGVs deployed in chaotic environments. By precisely segmenting 10 completely disparate terrain and obstacle classifications, the system grants navigation stacks the comprehensive spatial awareness required to avoid critical collisions while mapping pathing corridors efficiently.
+## Predictions & Results
 
-## 🧠 Architecture
-Our core computer vision stack relies heavily on a deeply fine-tuned **YOLOv8-seg** architecture. 
+> **All predictions, segmentation outputs, and training results are saved inside:**
+>
+> ```
+> runs\segment\Oasis_GPU_Run\
+> ```
+>
+> Each training run creates a new subfolder (`v1_640px`, `v1_640px2`, etc.) containing weights, metrics, and visualizations.
 
-To ensure our system can functionally integrate on restrictive edge-tier hardware, the Nano (`n`) backbone was selected and violently cross-optimized. Through rigorous hyperparameter constraint and transfer learning execution, Oasis.AI operates reliably with an **inference speed of < 50ms** per frame, easily satisfying the strict reactive thresholds required for real-time UGV maneuvering.
+---
 
-## 🏜️ Domain Randomization & Training Strategy
-To overcome the limitations of synthetic graphics training and heavily combat catastrophic overfitting:
-- **Offline Augmentation Strategy**: Uses `albumentations` to heavily deploy domain randomization. This pipeline mathematically coerces the model to generalize against occlusion (`CoarseDropout`), sensory hardware failure (`GaussNoise`), and intense dynamic lighting shifts between dawn and dusk (`ColorJitter`).
-- **Minority Class Boosting**: Leverages extreme mathematical penalties (`cls=3.0`) deployed aggressively onto standard cross-entropy loss tracking. This explicitly barricades the network from ignoring highly critical but structurally minimal classes (e.g., *Logs*, *Ground Clutter*) in favor of massive macro classes (e.g., *Landscape*, *Sky*).
+## Classes
 
-## 🚀 Execution & Deployment
+| ID | Class |
+|---|---|
+| 0 | Trees |
+| 1 | Lush Bushes |
+| 2 | Dry Grass |
+| 3 | Dry Bushes |
+| 4 | Ground Clutter |
+| 5 | Flowers |
+| 6 | Logs |
+| 7 | Rocks |
+| 8 | Landscape |
 
-### 1. Augment the Dataset
-Generate the robust domain-randomized variations of the dataset before training:
-```bash
-python scripts/augment.py
-```
+---
 
-### 2. Execute Training Node
-Run the core training loop to spin up the YOLO model and converge weights:
-```bash
-python scripts/train.py
-```
+## Setup
 
-### 3. Validation & Testing Benchmark
-Execute the dedicated evaluation engine against the hold-out set to calculate validation IoU and verify that edge-timing limits are protected:
-```bash
-python scripts/test.py
-```
+### Requirements
+- Python 3.11
+- CUDA 12.1+
+- NVIDIA GPU (trained on NVIDIA T500 Laptop GPU)
 
-### 4. Telemetry Dashboard MVP
-Spin up the FastAPI lightweight frontend monitor to track live inference speeds and real-time active alert feeds:
-```bash
-python dashboard/main.py
+### Install Dependencies
+
+```cmd
+python -m venv venv
+venv\Scripts\activate
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+pip install ultralytics albumentations opencv-python-headless
 ```
 
 ---
-*Built for the Autonomous Semantic Segmentation Hackathon.*
+
+## Training
+
+```cmd
+python train_oasis_cpu.py
+```
+
+### Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | YOLOv8n-seg |
+| Epochs | 50 |
+| Image Size | 640 |
+| Batch Size | 4 |
+| Device | CUDA (NVIDIA T500) |
+| AMP | Enabled |
+
+---
+
+## Inference
+
+Run predictions on new images or video:
+
+```python
+from ultralytics import YOLO
+
+model = YOLO(r'runs\segment\Oasis_GPU_Run\v1_640px\weights\best.pt')
+
+results = model.predict(
+    source='your_image_or_video.mp4',
+    device=0,
+    show=True,
+    save=True,
+    conf=0.5
+)
+```
+
+Predictions will be saved to `runs\segment\predict\`.
+
+---
+
+## Label Conversion
+
+Original masks are grayscale PNGs where each pixel value corresponds to a class index. The `reconvert.py` script converts these to YOLO polygon format:
+
+```cmd
+python reconvert.py
+```
+
+---
+
+## Hardware
+
+- **GPU:** NVIDIA T500 Laptop GPU
+- **CUDA:** 12.1
+- **PyTorch:** cu121 build
+- **OS:** Windows 11
+
+---
+
+## Team
+
+**Team Decoded**
+- Aditya
+- Abhishek Bijjargi
