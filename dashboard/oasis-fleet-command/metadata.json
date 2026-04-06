@@ -1,0 +1,5 @@
+{
+  "name": "OASIS Fleet Command",
+  "description": "Autonomous UGV Fleet Command & Telemetry Oversight Dashboard. Real-time monitoring, model deployment, and performance auditing.",
+  "requestFramePermissions": []
+}

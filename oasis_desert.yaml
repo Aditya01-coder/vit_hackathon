@@ -1,0 +1,16 @@
+path: C:\projects\yolo\Offroad_Segmentation_Training_Dataset\Offroad_Segmentation_Training_Dataset
+train: train/images
+val: val/images
+
+nc: 9
+
+names:
+  0: Trees
+  1: Lush Bushes
+  2: Dry Grass
+  3: Dry Bushes
+  4: Ground Clutter
+  5: Flowers
+  6: Logs
+  7: Rocks
+  8: Landscape

@@ -1,0 +1,9 @@
+ultralytics
+albumentations
+opencv-python
+torch
+matplotlib
+fastapi
+uvicorn
+pandas
+requests
